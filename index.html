@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarCycle — The Solar Panel Recycling Crisis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+/* ─────────────────────────────────────────
+   TOKENS
+───────────────────────────────────────── */
+:root {
+  --bg:       #050804;
+  --bg2:      #080C06;
+  --glass:    rgba(255,255,255,.045);
+  --glass2:   rgba(255,255,255,.08);
+  --border:   rgba(255,255,255,.07);
+  --border2:  rgba(255,255,255,.13);
+  --text:     #F2EDE2;
+  --muted:    rgba(242,237,226,.52);
+  --muted2:   rgba(242,237,226,.3);
+  --amber:    #E8980A;
+  --amber2:   #F5B835;
+  --amber-g:  rgba(232,152,10,.22);
+  --amber-d:  rgba(232,152,10,.1);
+  --green:    #3DAA5C;
+  --green2:   #52C872;
+  --red:      #C84A1E;
+  --red-d:    rgba(200,74,30,.12);
+  --nav-h:    72px;
+  --ease:     cubic-bezier(.16,1,.3,1);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; font-size:16px; }
+
+body {
+  font-family:'DM Sans', sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width:2px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--amber); }
+
+/* noise overlay */
+body::after {
+  content:'';
+  position:fixed; inset:0; z-index:9000;
+  pointer-events:none; opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+
+/* ─────────────────────────────────────────
+   AMBIENT BACKGROUND LAYERS
+   (used by orb-section below, not the hero)
+───────────────────────────────────────── */
+.bg-layer { position:absolute; inset:0; z-index:0; pointer-events:none; }
+.g1 {
+  background:radial-gradient(circle at 15% 25%, rgba(232,152,10,.2), transparent 60%);
+  filter:blur(100px);
+  animation:f1 20s infinite alternate ease-in-out;
+}
+.g2 {
+  background:radial-gradient(circle at 85% 72%, rgba(61,170,92,.16), transparent 58%);
+  filter:blur(120px);
+  animation:f2 25s infinite alternate ease-in-out;
+}
+.g3 {
+  background:radial-gradient(circle at 50% 50%, rgba(200,74,30,.055), transparent 55%);
+  filter:blur(140px);
+  animation:f3 32s infinite alternate ease-in-out;
+}
+.noise-bg {
+  background:url('https://grainy-gradients.vercel.app/noise.svg');
+  opacity:.18; z-index:1;
+}
+@keyframes f1 { 0%{transform:translate(0,0)} 100%{transform:translate(30px,-100px)} }
+@keyframes f2 { 0%{transform:translate(0,0)} 100%{transform:translate(-20px,80px)} }
+@keyframes f3 { 0%{transform:scale(1)} 100%{transform:scale(1.35)} }
+
+/* ─────────────────────────────────────────
+   NAV
+───────────────────────────────────────── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:500;
+  height:var(--nav-h);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 60px;
+  background:rgba(5,8,4,0);
+  backdrop-filter:blur(0px);
+  border-bottom:1px solid transparent;
+  transition:background .5s, backdrop-filter .5s, border-color .5s;
+}
+nav.stuck {
+  background:rgba(5,8,4,.88);
+  backdrop-filter:blur(24px);
+  border-color:var(--border);
+}
+.nav-logo {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:22px; letter-spacing:5px;
+  background:linear-gradient(90deg,var(--amber),var(--green));
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-decoration:none;
+}
+.nav-links { display:flex; align-items:center; gap:8px; }
+.nav-links a {
+  font-size:12px; font-weight:500; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--muted);
+  text-decoration:none; padding:8px 16px;
+  border-radius:999px; transition:.25s;
+}
+.nav-links a:hover { color:var(--text); background:var(--glass2); }
+.nav-cta {
+  font-size:12px; font-weight:600; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--bg) !important;
+  background:var(--amber) !important;
+  padding:10px 24px !important; border-radius:999px !important;
+  transition:background .25s, transform .2s, box-shadow .25s !important;
+}
+.nav-cta:hover {
+  background:var(--amber2) !important;
+  transform:translateY(-2px) !important;
+  box-shadow:0 10px 30px var(--amber-g) !important;
+}
+
+/* ─────────────────────────────────────────
+   HERO — photo background
+───────────────────────────────────────── */
+.hero {
+  min-height:100vh;
+  padding-top:var(--nav-h);
+  display:flex; flex-direction:column; justify-content:center;
+  align-items:flex-end;
+  padding-left:60px; padding-right:60px;
+  padding-bottom:100px;
+  position:relative; overflow:hidden;
+}
+
+/* E-waste photo from Unsplash (free-to-use) */
+.hero-photo-bg {
+  position:absolute; inset:0; z-index:0;
+  background-image: url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1800&auto=format&fit=crop&q=80');
+  background-size:cover;
+  background-position:left 40%;
+  filter:brightness(0.45) saturate(0.7);
+  transform:scale(1.04);
+  transition:transform 8s ease;
+}
+.hero:hover .hero-photo-bg { transform:scale(1); }
+
+/* grain on top of photo */
+.hero-photo-bg::after {
+  content:'';
+  position:absolute; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+  opacity:.4; mix-blend-mode:overlay;
+}
+
+/* dark gradient on the right where text lives */
+.hero::before {
+  content:'';
+  position:absolute; top:0; right:0; bottom:0; width:60%;
+  background:linear-gradient(to left, rgba(5,8,4,0.92) 40%, transparent 100%);
+  pointer-events:none; z-index:1;
+}
+
+/* bottom fade to black */
+.hero::after {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0; height:45%;
+  background:linear-gradient(to top, var(--bg), transparent);
+  pointer-events:none; z-index:1;
+}
+
+.hero-inner {
+  position:relative; z-index:2;
+  display:block;
+  max-width:560px; width:100%;
+  text-align:right;
+  animation:heroFadeUp 1s ease forwards; opacity:0;
+}
+@keyframes heroFadeUp {
+  from { opacity:0; transform:translateY(30px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* eyebrow */
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:10px;
+  font-size:11px; font-weight:600; letter-spacing:3.5px;
+  text-transform:uppercase; color:var(--amber);
+  margin-bottom:32px; justify-content:flex-end;
+}
+.eyebrow-dot {
+  width:7px; height:7px; border-radius:50%;
+  background:var(--amber); box-shadow:0 0 10px var(--amber);
+  animation:blink 2.5s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+.hero h1 {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:clamp(64px, 8.5vw, 122px);
+  font-weight:400; line-height:.88; letter-spacing:4px;
+  color:var(--text); margin-bottom:32px;
+}
+.hero h1 .h-amber { color:var(--amber); }
+.hero h1 .h-stroke {
+  -webkit-text-stroke:2px rgba(242,237,226,.25);
+  color:transparent;
+}
+.hero h1 .h-green { color:var(--green); }
+.hero h1 em {
+  font-family:'Cormorant Garamond', serif;
+  font-style:italic; color:var(--amber); letter-spacing:2px;
+}
+
+.hero-desc {
+  font-size:17px; font-weight:300; line-height:1.8;
+  color:var(--muted); max-width:540px; margin-bottom:44px;
+  margin-left:auto;
+}
+
+.hero-actions { display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.btn-primary {
+  display:inline-flex; align-items:center; gap:10px;
+  padding:16px 36px; border-radius:999px;
+  background:linear-gradient(90deg, var(--amber), #D4760A);
+  color:var(--bg); font-weight:700;
+  font-size:13px; letter-spacing:1.5px; text-transform:uppercase;
+  text-decoration:none; transition:.4s var(--ease);
+  box-shadow:0 0 0 0 var(--amber-g);
+}
+.btn-primary:hover {
+  transform:translateY(-5px);
+  box-shadow:0 18px 50px var(--amber-g);
+}
+.btn-ghost {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:16px 32px; border-radius:999px;
+  border:1px solid var(--border2);
+  color:var(--muted); font-size:13px; font-weight:500;
+  letter-spacing:1.5px; text-transform:uppercase;
+  text-decoration:none; transition:.3s;
+}
+.btn-ghost:hover { color:var(--text); border-color:var(--amber); }
+
+/* ─────────────────────────────────────────
+   ORB / GRADIENT INTRO SECTION
+   (the old hero background, now a standalone
+   section below the photo hero)
+───────────────────────────────────────── */
+.orb-section {
+  position:relative; overflow:hidden;
+  padding:100px 60px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);
+}
+
+/* the panel grid SVG bg */
+.hero-grid-bg {
+  position:absolute; inset:0; z-index:0;
+  pointer-events:none; opacity:.038;
+}
+.hero-grid-bg svg { width:100%; height:100%; }
+
+/* the two orbs — position:absolute within .orb-section */
+.hero-orb {
+  position:absolute; top:-5%; right:-5%;
+  width:680px; height:680px;
+  background:radial-gradient(circle, rgba(232,152,10,.18) 0%, transparent 65%);
+  border-radius:50%; filter:blur(80px);
+  animation:orb 8s ease-in-out infinite alternate;
+  pointer-events:none; z-index:0;
+}
+.hero-orb2 {
+  position:absolute; bottom:0; left:20%;
+  width:400px; height:400px;
+  background:radial-gradient(circle, rgba(61,170,92,.12) 0%, transparent 65%);
+  border-radius:50%; filter:blur(80px);
+  animation:orb 10s ease-in-out infinite alternate-reverse;
+  pointer-events:none; z-index:0;
+}
+@keyframes orb { 0%{transform:scale(1) translate(0,0)} 100%{transform:scale(1.1) translate(-20px,20px)} }
+
+/* the ambient coloured blobs inside the orb-section */
+.orb-section .g1,
+.orb-section .g2,
+.orb-section .g3,
+.orb-section .noise-bg {
+  position:absolute;
+}
+
+/* text inside orb section sits above everything */
+.orb-section-inner {
+  position:relative; z-index:2;
+  max-width:900px;
+}
+.orb-section-inner .eyebrow-label {
+  font-size:11px; font-weight:600; letter-spacing:3.5px;
+  text-transform:uppercase; color:var(--amber);
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:20px;
+}
+.orb-section-inner .eyebrow-label::before {
+  content:''; display:block; width:28px; height:1px; background:var(--amber);
+}
+.orb-section-inner h2 {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:clamp(42px,5.5vw,78px);
+  font-weight:400; letter-spacing:4px; line-height:.95;
+  color:var(--text); margin-bottom:24px;
+}
+.orb-section-inner h2 .h-amber { color:var(--amber); }
+.orb-section-inner h2 .h-green { color:var(--green); }
+.orb-section-inner p {
+  font-size:17px; font-weight:300; line-height:1.8;
+  color:var(--muted); max-width:600px;
+}
+
+/* ─────────────────────────────────────────
+   CRISIS DATA PANEL (standalone section)
+───────────────────────────────────────── */
+.crisis-panel-wrap {
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);
+  overflow:hidden;
+}
+.crisis-panel-header {
+  padding:16px 60px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.02);
+}
+.hp-dot { width:9px; height:9px; border-radius:50%; }
+.hp-dot.r { background:#ff5f57; }
+.hp-dot.y { background:#febc2e; }
+.hp-dot.g { background:#28c840; }
+.cp-title {
+  margin-left:10px; font-size:12px; font-weight:500;
+  color:var(--muted); letter-spacing:1px; flex:1;
+}
+.cp-live {
+  display:flex; align-items:center; gap:7px;
+  font-size:10px; font-weight:600; letter-spacing:2px;
+  text-transform:uppercase; color:var(--green);
+}
+.cp-live-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--green); box-shadow:0 0 8px var(--green);
+  animation:blink 2.5s ease-in-out infinite;
+}
+.crisis-panel-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+}
+.cp-stat {
+  padding:44px 48px;
+  border-right:1px solid var(--border);
+  position:relative; overflow:hidden; transition:background .3s;
+}
+.cp-stat:last-child { border-right:none; }
+.cp-stat:hover { background:rgba(232,152,10,.04); }
+.cp-stat::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,var(--amber),transparent);
+  transform:scaleX(0); transform-origin:left;
+  transition:.4s var(--ease);
+}
+.cp-stat:hover::before { transform:scaleX(1); }
+.cp-num {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:clamp(44px,4.5vw,72px);
+  font-weight:400; letter-spacing:2px; line-height:.9;
+  margin-bottom:12px;
+  background:linear-gradient(135deg,var(--amber),var(--amber2));
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.cp-label { font-size:14px; font-weight:600; color:var(--text); margin-bottom:4px; }
+.cp-sub { font-size:12px; font-weight:300; color:var(--muted); line-height:1.5; }
+
+/* ─────────────────────────────────────────
+   TICKER
+───────────────────────────────────────── */
+.ticker-wrap {
+  background:var(--amber);
+  overflow:hidden; padding:15px 0;
+  position:relative;
+}
+.ticker-wrap::before, .ticker-wrap::after {
+  content:''; position:absolute; top:0; bottom:0; z-index:2; width:80px;
+}
+.ticker-wrap::before { left:0; background:linear-gradient(90deg,var(--amber),transparent); }
+.ticker-wrap::after  { right:0; background:linear-gradient(-90deg,var(--amber),transparent); }
+.ticker-track {
+  display:flex; white-space:nowrap;
+  animation:scroll 28s linear infinite;
+}
+.ticker-item {
+  display:inline-flex; align-items:center; gap:44px;
+  padding:0 44px;
+  font-size:10px; font-weight:700; letter-spacing:3px;
+  text-transform:uppercase; color:rgba(5,8,4,.75);
+}
+.t-dot { width:4px; height:4px; background:rgba(5,8,4,.35); border-radius:50%; }
+@keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ─────────────────────────────────────────
+   SECTION UTILITY
+───────────────────────────────────────── */
+.section { padding:120px 60px; border-bottom:1px solid var(--border); }
+.section-inner { max-width:1400px; margin:0 auto; }
+
+.eyebrow-label {
+  font-size:11px; font-weight:600; letter-spacing:3.5px;
+  text-transform:uppercase; color:var(--amber);
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:20px;
+}
+.eyebrow-label::before {
+  content:''; display:block; width:28px; height:1px; background:var(--amber);
+}
+
+.section-h2 {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:clamp(40px,5vw,68px);
+  font-weight:400; letter-spacing:3px; line-height:1.0;
+  margin-bottom:56px;
+}
+
+/* ─────────────────────────────────────────
+   EPISODE / VIDEO
+───────────────────────────────────────── */
+#episode { padding-top:100px; }
+
+.ep-intro {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:80px; align-items:end;
+  margin-bottom:56px;
+}
+.ep-desc {
+  font-size:16px; font-weight:300; line-height:1.85;
+  color:var(--muted);
+}
+.ep-tags { display:flex; gap:10px; flex-wrap:wrap; margin-top:20px; }
+.ep-tag {
+  font-size:10px; font-weight:600; letter-spacing:2px;
+  text-transform:uppercase; color:var(--amber);
+  border:1px solid rgba(232,152,10,.3);
+  padding:6px 14px; border-radius:999px; background:var(--amber-d);
+}
+
+/* video container */
+.video-wrap {
+  border-radius:24px; overflow:hidden;
+  border:1px solid var(--border2);
+  background:#000;
+  box-shadow:0 60px 120px rgba(0,0,0,.6);
+  position:relative;
+}
+.video-wrap video,
+.video-wrap iframe {
+  display:block; width:100%; aspect-ratio:16/9;
+  border:none; max-height:680px; object-fit:contain;
+}
+.video-wrap iframe { height:56.25vw; max-height:680px; }
+
+/* placeholder */
+.vid-ph {
+  aspect-ratio:16/9; max-height:680px;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:18px;
+  background:var(--bg2); width:100%;
+}
+.vid-ph.gone { display:none; }
+.vp-ring {
+  width:84px; height:84px; border-radius:50%;
+  background:linear-gradient(135deg,var(--amber),#D4760A);
+  display:flex; align-items:center; justify-content:center;
+  font-size:30px; color:var(--bg);
+  animation:ring-pulse 3s ease-in-out infinite;
+  cursor:default;
+}
+@keyframes ring-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(232,152,10,.4)} 60%{box-shadow:0 0 0 22px rgba(232,152,10,0)} }
+.vp-label { font-size:12px; font-weight:500; letter-spacing:2px; text-transform:uppercase; color:var(--muted2); }
+.vp-tip {
+  position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
+  font-size:11px; color:var(--muted); white-space:nowrap;
+  background:rgba(5,8,4,.8); padding:9px 20px;
+  border-radius:999px; border:1px solid var(--border2);
+}
+
+/* audio strip */
+.audio-wrap {
+  padding:22px 28px;
+  background:rgba(255,255,255,.03);
+  border-top:1px solid var(--border);
+  display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+}
+.ap-btn {
+  width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg,var(--amber),#D4760A);
+  border:none; cursor:pointer; font-size:16px; color:var(--bg);
+  flex-shrink:0; transition:.2s;
+  box-shadow:0 6px 20px rgba(232,152,10,.35);
+}
+.ap-btn:hover { transform:scale(1.08); }
+.ap-info { flex:1; min-width:200px; }
+.ap-title { font-size:13px; font-weight:600; color:var(--text); margin-bottom:10px; }
+.ap-row { display:flex; align-items:center; gap:10px; }
+.ap-bar { flex:1; height:3px; background:var(--border2); cursor:pointer; border-radius:2px; }
+.ap-fill { height:100%; width:0; background:linear-gradient(90deg,var(--amber),var(--green)); border-radius:2px; transition:width .1s; }
+.ap-time { font-size:11px; color:var(--muted2); white-space:nowrap; }
+.ap-skip { background:none; border:none; cursor:pointer; font-size:13px; color:var(--muted2); transition:.2s; padding:0 3px; }
+.ap-skip:hover { color:var(--text); }
+audio.nat { display:none; }
+
+/* ─────────────────────────────────────────
+   STATS ROW
+───────────────────────────────────────── */
+.stats-section {
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:80px 60px;
+}
+.stats-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  max-width:1400px; margin:0 auto;
+}
+.stat-cell {
+  padding:40px 36px;
+  border-right:1px solid var(--border);
+  position:relative; overflow:hidden; transition:background .3s;
+}
+.stat-cell:last-child { border-right:none; }
+.stat-cell:hover { background:rgba(232,152,10,.04); }
+.stat-cell::after {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,var(--amber),transparent);
+  transform:scaleX(0); transform-origin:left;
+  transition:.4s var(--ease);
+}
+.stat-cell:hover::after { transform:scaleX(1); }
+.stat-num {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:clamp(48px,5vw,80px);
+  font-weight:400; letter-spacing:2px; line-height:.9;
+  background:linear-gradient(135deg,var(--amber),var(--amber2));
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:12px;
+}
+.stat-label { font-size:14px; font-weight:600; color:var(--text); margin-bottom:5px; }
+.stat-sub { font-size:12px; font-weight:300; color:var(--muted); line-height:1.5; }
+
+/* ─────────────────────────────────────────
+   PROBLEM
+───────────────────────────────────────── */
+.problem-grid {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:1px; background:var(--border);
+  border:1px solid var(--border);
+  border-radius:20px; overflow:hidden;
+}
+.prob-card {
+  background:var(--bg);
+  padding:52px 44px;
+  position:relative; overflow:hidden; transition:background .35s;
+}
+.prob-card:hover { background:var(--bg2); }
+.prob-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,var(--red),transparent);
+  transform:scaleX(0); transform-origin:left;
+  transition:.45s var(--ease);
+}
+.prob-card:hover::before { transform:scaleX(1); }
+.prob-ghost {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:90px; font-weight:400; letter-spacing:0px;
+  line-height:.8; color:var(--border);
+  margin-bottom:24px; transition:color .3s;
+}
+.prob-card:hover .prob-ghost { color:var(--red-d); }
+.prob-icon { font-size:34px; margin-bottom:18px; display:block; }
+.prob-title {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:24px; font-weight:400; letter-spacing:1.5px;
+  color:var(--text); margin-bottom:14px;
+}
+.prob-body { font-size:14px; font-weight:300; line-height:1.85; color:var(--muted); }
+
+/* ─────────────────────────────────────────
+   DATA VIZ STRIP
+───────────────────────────────────────── */
+.data-viz {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);
+}
+.dv-cell {
+  padding:48px 40px; border-right:1px solid var(--border);
+  transition:background .3s;
+}
+.dv-cell:last-child { border-right:none; }
+.dv-cell:hover { background:rgba(255,255,255,.02); }
+.dv-bars {
+  display:flex; align-items:flex-end; gap:5px;
+  height:72px; margin-bottom:18px;
+}
+.dv-bar {
+  flex:1; background:var(--border2); border-radius:2px;
+  transform-origin:bottom; animation:bar-rise 1.3s var(--ease) both;
+  transition:background .3s;
+}
+.dv-bar.hi { background:var(--amber); }
+.dv-cell:hover .dv-bar { background:rgba(232,152,10,.25); }
+.dv-cell:hover .dv-bar.hi { background:var(--amber); }
+@keyframes bar-rise { from{transform:scaleY(0)} to{transform:scaleY(1)} }
+.dv-label { font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--muted2); margin-bottom:8px; }
+.dv-val { font-family:'Bebas Neue', sans-serif; font-size:34px; font-weight:400; letter-spacing:1px; color:var(--text); }
+.dv-sub { font-size:12px; font-weight:300; color:var(--muted2); margin-top:5px; line-height:1.5; }
+
+/* ─────────────────────────────────────────
+   SOLUTIONS
+───────────────────────────────────────── */
+.sol-intro {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:80px; align-items:end; margin-bottom:64px;
+}
+.sol-intro-text {
+  font-size:16px; font-weight:300; line-height:1.85; color:var(--muted);
+}
+
+.sol-list { display:flex; flex-direction:column; }
+.sol-item {
+  display:grid; grid-template-columns:88px 1fr 64px;
+  align-items:stretch; border-bottom:1px solid var(--border);
+  min-height:110px; position:relative; overflow:hidden;
+  transition:background .3s; cursor:default;
+}
+.sol-item:first-child { border-top:1px solid var(--border); }
+.sol-item::before {
+  content:'';
+  position:absolute; left:0; top:0; bottom:0; width:3px;
+  background:var(--green); transform:scaleY(0); transform-origin:top;
+  transition:.4s var(--ease);
+}
+.sol-item:hover { background:rgba(61,170,92,.04); }
+.sol-item:hover::before { transform:scaleY(1); }
+.sol-idx {
+  display:flex; align-items:center; justify-content:center;
+  border-right:1px solid var(--border);
+  font-family:'Bebas Neue', sans-serif; font-size:42px; font-weight:400;
+  letter-spacing:1px; color:var(--border2); transition:color .3s;
+}
+.sol-item:hover .sol-idx { color:rgba(61,170,92,.2); }
+.sol-body { padding:32px 48px; display:flex; flex-direction:column; justify-content:center; gap:8px; }
+.sol-body h3 {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:22px; font-weight:400; letter-spacing:1.5px; color:var(--text);
+}
+.sol-body p { font-size:14px; font-weight:300; line-height:1.8; color:var(--muted); max-width:640px; }
+.sol-arrow {
+  display:flex; align-items:center; justify-content:center;
+  border-left:1px solid var(--border);
+  font-size:22px; color:var(--border2);
+  transition:color .3s, transform .3s;
+}
+.sol-item:hover .sol-arrow { color:var(--green); transform:translate(3px,-3px); }
+
+/* ─────────────────────────────────────────
+   INTERVIEW
+───────────────────────────────────────── */
+.interview-wrap {
+  display:grid; grid-template-columns:1fr 1fr;
+  border-radius:24px; overflow:hidden;
+  border:1px solid var(--border2);
+  min-height:480px;
+}
+.int-left {
+  background:var(--amber);
+  padding:72px 60px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  position:relative; overflow:hidden;
+}
+.int-left::before {
+  content:'\201C';
+  position:absolute; top:-60px; right:-10px;
+  font-family:'Cormorant Garamond', serif;
+  font-size:440px; line-height:1;
+  color:rgba(5,8,4,.1); pointer-events:none;
+}
+.int-eyebrow {
+  font-size:10px; font-weight:700; letter-spacing:3px;
+  text-transform:uppercase; color:rgba(5,8,4,.45);
+  display:flex; align-items:center; gap:12px;
+  position:relative; z-index:1;
+}
+.int-eyebrow::before { content:''; width:24px; height:1px; background:rgba(5,8,4,.3); }
+.int-quote {
+  font-family:'Cormorant Garamond', serif;
+  font-size:clamp(20px,2.4vw,32px);
+  font-weight:600; font-style:italic; line-height:1.35; color:var(--bg);
+  position:relative; z-index:1; max-width:480px;
+}
+.int-attr {
+  font-size:12px; font-weight:600; color:rgba(5,8,4,.5);
+  letter-spacing:1px; position:relative; z-index:1;
+  display:flex; align-items:center; gap:8px;
+}
+.int-attr::before { content:'—'; }
+
+.int-right {
+  background:var(--bg2);
+  display:flex; flex-direction:column;
+}
+.int-right-top {
+  padding:72px 56px; flex:1; border-bottom:1px solid var(--border);
+}
+.int-right-top h3 {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:38px; font-weight:400; letter-spacing:2px;
+  color:var(--text); margin-bottom:22px; line-height:1;
+}
+.int-right-top p {
+  font-size:15px; font-weight:300; line-height:1.85; color:var(--muted);
+}
+.int-right-top p + p { margin-top:14px; }
+.int-points { padding:36px 56px; display:flex; flex-direction:column; gap:14px; }
+.int-point {
+  display:flex; align-items:flex-start; gap:14px;
+  font-size:13px; font-weight:400; color:var(--muted); line-height:1.6;
+}
+.int-ico {
+  width:20px; height:20px; flex-shrink:0; margin-top:1px;
+  border-radius:4px; background:var(--amber-d);
+  border:1px solid rgba(232,152,10,.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; color:var(--amber);
+}
+
+/* ─────────────────────────────────────────
+   SOURCES
+───────────────────────────────────────── */
+.sources-intro {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:80px; align-items:end; margin-bottom:56px;
+}
+.sources-note { font-size:15px; font-weight:300; line-height:1.85; color:var(--muted); }
+
+.sources-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:1px; background:var(--border);
+  border:1px solid var(--border); border-radius:20px; overflow:hidden;
+}
+.src-item {
+  background:var(--bg);
+  padding:36px 44px;
+  display:grid; grid-template-columns:44px 1fr;
+  gap:18px; align-items:start;
+  transition:background .3s;
+}
+.src-item:hover { background:var(--bg2); }
+.src-num {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:32px; font-weight:400; letter-spacing:1px;
+  background:linear-gradient(135deg,var(--amber),var(--green));
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  opacity:.45; line-height:1;
+}
+.src-text { font-size:14px; line-height:1.7; color:var(--muted); }
+.src-journal { font-style:italic; color:var(--muted2); font-size:12px; display:block; margin-top:4px; }
+
+/* ─────────────────────────────────────────
+   TEAM
+───────────────────────────────────────── */
+.team-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:1px; background:var(--border);
+  border:1px solid var(--border); border-radius:20px; overflow:hidden;
+}
+.team-card {
+  background:var(--bg);
+  padding:52px 40px;
+  position:relative; overflow:hidden; transition:background .35s;
+}
+.team-card:hover { background:var(--bg2); }
+.team-card::after {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,var(--amber),var(--green));
+  transform:scaleX(0); transform-origin:left;
+  transition:.4s var(--ease);
+}
+.team-card:hover::after { transform:scaleX(1); }
+.team-avatar {
+  width:54px; height:54px; border-radius:50%;
+  background:linear-gradient(135deg,var(--amber),var(--green));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Bebas Neue', sans-serif; font-size:22px; font-weight:400;
+  color:var(--bg); margin-bottom:22px;
+}
+.team-name { font-family:'Bebas Neue', sans-serif; font-size:20px; font-weight:400; letter-spacing:2px; color:var(--text); margin-bottom:5px; }
+.team-role { font-size:10px; font-weight:600; letter-spacing:2.5px; text-transform:uppercase; color:var(--amber); margin-bottom:12px; }
+.team-bio { font-size:13px; font-weight:300; line-height:1.75; color:var(--muted); }
+
+/* ─────────────────────────────────────────
+   SCROLL REVEAL
+───────────────────────────────────────── */
+.reveal { opacity:0; transform:translateY(44px); transition:1s var(--ease); }
+.reveal-l { opacity:0; transform:translateX(-44px); transition:1s var(--ease); }
+.reveal-r { opacity:0; transform:translateX(44px); transition:1s var(--ease); }
+.reveal.in, .reveal-l.in, .reveal-r.in { opacity:1; transform:none; }
+
+/* ─────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────── */
+footer {
+  padding:52px 60px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:20px;
+  border-top:1px solid var(--border);
+  background:var(--bg2);
+}
+.footer-logo {
+  font-family:'Bebas Neue', sans-serif; font-size:20px; font-weight:400; letter-spacing:5px;
+  background:linear-gradient(90deg,var(--amber),var(--green));
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-decoration:none;
+}
+.footer-links { display:flex; gap:28px; }
+.footer-links a {
+  font-size:12px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--muted2); text-decoration:none; transition:.2s;
+}
+.footer-links a:hover { color:var(--amber); }
+.footer-copy { font-size:12px; color:var(--muted2); }
+
+/* ─────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────── */
+@media (max-width:1100px) {
+  nav { padding:0 32px; height:var(--nav-h); }
+  .hero { padding-left:32px; padding-right:32px; }
+  .section { padding:90px 32px; }
+  .stats-section { padding:60px 32px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .stat-cell:nth-child(2n) { border-right:none; }
+  .stat-cell:nth-child(1),.stat-cell:nth-child(2) { border-bottom:1px solid var(--border); }
+  .crisis-panel-header { padding:14px 32px; }
+  .crisis-panel-grid { grid-template-columns:1fr 1fr; }
+  .cp-stat:nth-child(2n) { border-right:none; }
+  .cp-stat:nth-child(1),.cp-stat:nth-child(2) { border-bottom:1px solid var(--border); }
+  .problem-grid { grid-template-columns:1fr; }
+  .data-viz { grid-template-columns:1fr 1fr; }
+  .dv-cell:nth-child(2n) { border-right:none; }
+  .dv-cell:nth-child(1),.dv-cell:nth-child(2) { border-bottom:1px solid var(--border); }
+  .sol-intro { grid-template-columns:1fr; gap:24px; }
+  .sol-item { grid-template-columns:72px 1fr 52px; }
+  .sol-body { padding:28px 32px; }
+  .interview-wrap { grid-template-columns:1fr; }
+  .int-left { padding:56px 36px; }
+  .int-right-top { padding:56px 36px 40px; }
+  .int-points { padding:32px 36px; }
+  .sources-intro { grid-template-columns:1fr; gap:24px; }
+  .sources-grid { grid-template-columns:1fr; }
+  .team-grid { grid-template-columns:1fr 1fr; }
+  footer { padding:40px 32px; }
+  .orb-section { padding:80px 32px; }
+}
+@media (max-width:700px) {
+  .nav-links a:not(.nav-cta) { display:none; }
+  nav { padding:0 20px; }
+  .hero { padding-left:20px; padding-right:20px; }
+  .hero h1 { font-size:60px; }
+  .section { padding:72px 20px; }
+  .stats-section { padding:48px 20px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .crisis-panel-header { padding:12px 20px; }
+  .crisis-panel-grid { grid-template-columns:1fr 1fr; }
+  .cp-stat { padding:32px 20px; }
+  .sol-arrow { display:none; }
+  .sol-body { padding:24px 20px; }
+  .int-left { padding:44px 24px; }
+  .int-right-top { padding:44px 24px 32px; }
+  .int-points { padding:24px 24px; }
+  .team-grid { grid-template-columns:1fr; }
+  footer { flex-direction:column; gap:16px; padding:36px 20px; }
+  .footer-links { flex-wrap:wrap; justify-content:center; }
+  .ticker-item { padding:0 28px; gap:28px; }
+  .orb-section { padding:60px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav id="nav">
+  <a href="#" class="nav-logo">SOLARCYCLE</a>
+  <div class="nav-links">
+    <a href="#episode">Episode</a>
+    <a href="#problem">The Problem</a>
+    <a href="#solutions">Solutions</a>
+    <a href="#interview">Interview</a>
+    <a href="#sources">Sources</a>
+    <a href="#episode" class="nav-cta">▶ Watch</a>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO — E-WASTE PHOTO ═══════════ -->
+<section class="hero">
+  <div class="hero-photo-bg"></div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-dot"></span>
+      Investigative Podcast Series · 2026
+    </div>
+    <h1>
+      Solar<span class="h-amber">Cycle</span><br>
+      <span class="h-stroke">The Waste</span><br>
+      <span class="h-green">Crisis</span>
+    </h1>
+    <p class="hero-desc">A deep-dive investigation into what happens when solar panels die — and why the industry has no answer. 78 million tonnes of toxic waste are coming. Nobody is ready.</p>
+    <div class="hero-actions">
+      <a href="#episode" class="btn-primary">▶ Watch Episode</a>
+      <a href="#problem" class="btn-ghost">Explore the Crisis →</a>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="ticker-item">Solar Recycling Crisis <span class="t-dot"></span></span>
+    <span class="ticker-item">78 Million Tonnes by 2050 <span class="t-dot"></span></span>
+    <span class="ticker-item">Lead &amp; Cadmium Contamination <span class="t-dot"></span></span>
+    <span class="ticker-item">Extended Producer Responsibility <span class="t-dot"></span></span>
+    <span class="ticker-item">No Recycling Infrastructure <span class="t-dot"></span></span>
+    <span class="ticker-item">IRENA Global Report 2023 <span class="t-dot"></span></span>
+    <span class="ticker-item">Policy Reform Needed Now <span class="t-dot"></span></span>
+    <span class="ticker-item">Solar Recycling Crisis <span class="t-dot"></span></span>
+    <span class="ticker-item">78 Million Tonnes by 2050 <span class="t-dot"></span></span>
+    <span class="ticker-item">Lead &amp; Cadmium Contamination <span class="t-dot"></span></span>
+    <span class="ticker-item">Extended Producer Responsibility <span class="t-dot"></span></span>
+    <span class="ticker-item">No Recycling Infrastructure <span class="t-dot"></span></span>
+    <span class="ticker-item">IRENA Global Report 2023 <span class="t-dot"></span></span>
+    <span class="ticker-item">Policy Reform Needed Now <span class="t-dot"></span></span>
+  </div>
+</div>
+
+<!-- ═══════════ ORB / GRADIENT SECTION (old hero background, now its own section) ═══════════ -->
+<section class="orb-section">
+  <!-- ambient layers -->
+  <div class="bg-layer g1"></div>
+  <div class="bg-layer g2"></div>
+  <div class="bg-layer g3"></div>
+  <div class="bg-layer noise-bg"></div>
+  <!-- panel grid -->
+  <div class="hero-grid-bg">
+    <svg xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="pgrid" x="0" y="0" width="110" height="82" patternUnits="userSpaceOnUse">
+          <rect x="2" y="2" width="106" height="78" fill="none" stroke="#E8980A" stroke-width=".9"/>
+          <line x1="28" y1="2" x2="28" y2="80" stroke="#E8980A" stroke-width=".4"/>
+          <line x1="56" y1="2" x2="56" y2="80" stroke="#E8980A" stroke-width=".4"/>
+          <line x1="84" y1="2" x2="84" y2="80" stroke="#E8980A" stroke-width=".4"/>
+          <line x1="2" y1="27" x2="108" y2="27" stroke="#E8980A" stroke-width=".4"/>
+          <line x1="2" y1="55" x2="108" y2="55" stroke="#E8980A" stroke-width=".4"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#pgrid)"/>
+    </svg>
+  </div>
+  <!-- the orbs -->
+  <div class="hero-orb" id="hero-orb"></div>
+  <div class="hero-orb2" id="hero-orb2"></div>
+  <!-- readable text on top -->
+  <div class="orb-section-inner reveal">
+    <div class="eyebrow-label">The Scale of the Problem</div>
+    <h2>78 Million <span class="h-amber">Tonnes.</span><br>The <span class="h-green">Clock</span> Is Ticking.</h2>
+    <p>Solar energy is booming — but nobody planned for what happens when the panels die. The first massive wave of solar installations from the early 2000s is reaching its end of life right now, and the recycling infrastructure to handle the coming flood of toxic e-waste simply doesn't exist.</p>
+  </div>
+</section>
+
+<!-- ═══════════ CRISIS DATA PANEL ═══════════ -->
+<div class="crisis-panel-wrap">
+  <div class="crisis-panel-header">
+    <div class="hp-dot r"></div>
+    <div class="hp-dot y"></div>
+    <div class="hp-dot g"></div>
+    <div class="cp-title">crisis-data.live</div>
+    <div class="cp-live"><span class="cp-live-dot"></span>Live Data</div>
+  </div>
+  <div class="crisis-panel-grid">
+    <div class="cp-stat reveal">
+      <div class="cp-num">78M</div>
+      <div class="cp-label">Tonnes by 2050</div>
+      <div class="cp-sub">Projected global solar panel waste — IRENA</div>
+    </div>
+    <div class="cp-stat reveal" style="transition-delay:.07s">
+      <div class="cp-num">90%</div>
+      <div class="cp-label">End up in landfills</div>
+      <div class="cp-sub">Despite containing toxic heavy metals</div>
+    </div>
+    <div class="cp-stat reveal" style="transition-delay:.13s">
+      <div class="cp-num">25yr</div>
+      <div class="cp-label">Panel lifespan</div>
+      <div class="cp-sub">First-gen installs are expiring right now</div>
+    </div>
+    <div class="cp-stat reveal" style="transition-delay:.19s">
+      <div class="cp-num">&lt;12</div>
+      <div class="cp-label">US recycling facilities</div>
+      <div class="cp-sub">For the entire country. It's not enough.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ EPISODE ═══════════ -->
+<section id="episode" class="section">
+  <div class="section-inner">
+    <div class="ep-intro reveal">
+      <div>
+        <div class="eyebrow-label">Featured Episode</div>
+        <h2 class="section-h2" style="margin-bottom:0">Watch the<br><span style="color:var(--amber)">Investigation</span></h2>
+      </div>
+      <div>
+        <p class="ep-desc">A full-length investigative podcast exploring the hidden environmental cost of solar energy — from toxic landfills to the scientists and policymakers racing against time to fix it.</p>
+        <div class="ep-tags">
+          <span class="ep-tag">Podcast</span>
+          <span class="ep-tag">Interview</span>
+          <span class="ep-tag">Environmental</span>
+          <span class="ep-tag">2026</span>
+        </div>
+      </div>
+    </div>
+
+    <!--
+      ★ HOW TO ADD YOUR VIDEO:
+      Option A — Local MP4: put the file in the same folder, update src="podcast-video.mp4"
+      Option B — YouTube:   delete the <video> tag entirely, paste:
+                            <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID" allowfullscreen></iframe>
+      Option C — Vimeo:     <iframe src="https://player.vimeo.com/video/YOUR_VIDEO_ID" allowfullscreen></iframe>
+    -->
+<div class="video-wrap reveal">
+  <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+    <iframe 
+      style="position:absolute;top:0;left:0;width:100%;height:100%;"
+      src= "https://www.youtube.com/embed/r6o6x97CHtQ?rel=0"
+      frameborder="0"
+      allowfullscreen>
+    </iframe>
+  </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ STATS ═══════════ -->
+<div class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-cell reveal">
+      <div class="stat-num"><span class="counter" data-target="78">0</span>M</div>
+      <div class="stat-label">Tonnes of waste by 2050</div>
+      <div class="stat-sub">IRENA projected global solar panel waste</div>
+    </div>
+    <div class="stat-cell reveal" style="transition-delay:.08s">
+      <div class="stat-num"><span class="counter" data-target="90">0</span>%</div>
+      <div class="stat-label">End up in landfills</div>
+      <div class="stat-sub">Despite toxic heavy metal content</div>
+    </div>
+    <div class="stat-cell reveal" style="transition-delay:.14s">
+      <div class="stat-num"><span class="counter" data-target="25">0</span>yr</div>
+      <div class="stat-label">Average panel lifespan</div>
+      <div class="stat-sub">First-gen panels expiring right now</div>
+    </div>
+    <div class="stat-cell reveal" style="transition-delay:.20s">
+      <div class="stat-num">95%</div>
+      <div class="stat-label">Could be recovered</div>
+      <div class="stat-sub">If proper recycling infrastructure existed</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PROBLEM ═══════════ -->
+<section id="problem" class="section">
+  <div class="section-inner">
+    <div class="eyebrow-label reveal">The Problem</div>
+    <h2 class="section-h2 reveal">The Solar <span style="color:var(--red)">Waste Crisis</span></h2>
+    <div class="problem-grid">
+      <div class="prob-card reveal">
+        <div class="prob-ghost">01</div>
+        <span class="prob-icon"></span>
+        <div class="prob-title">Short Lifespan, Massive Volume</div>
+        <p class="prob-body">Solar panels are warranted for 25–30 years. The first massive generation of installs from the early 2000s is already expiring — and the volume of waste accelerates exponentially each year as the solar industry's own success catches up with it.</p>
+      </div>
+      <div class="prob-card reveal" style="transition-delay:.1s">
+        <div class="prob-ghost">02</div>
+        <span class="prob-icon"></span>
+        <div class="prob-title">Toxic Materials, No Safe Disposal</div>
+        <p class="prob-body">Panels contain lead solder, cadmium telluride, and other hazardous compounds. When landfilled — which is what happens to 90% of them — these chemicals leach into soil and groundwater, creating the exact environmental damage clean energy was supposed to prevent.</p>
+      </div>
+      <div class="prob-card reveal" style="transition-delay:.18s">
+        <div class="prob-ghost">03</div>
+        <span class="prob-icon"></span>
+        <div class="prob-title">Infrastructure Doesn't Exist</div>
+        <p class="prob-body">The U.S. has fewer than a dozen dedicated solar panel recycling facilities for the entire country. There is no federal mandate requiring manufacturers to handle end-of-life panels. The supply chain to process the coming wave of waste simply doesn't exist yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA VIZ -->
+<div class="data-viz">
+  <div class="dv-cell reveal">
+    <div class="dv-bars">
+      <div class="dv-bar" style="height:20%;animation-delay:.1s"></div>
+      <div class="dv-bar" style="height:32%;animation-delay:.14s"></div>
+      <div class="dv-bar" style="height:50%;animation-delay:.18s"></div>
+      <div class="dv-bar" style="height:68%;animation-delay:.22s"></div>
+      <div class="dv-bar" style="height:82%;animation-delay:.26s"></div>
+      <div class="dv-bar hi" style="height:100%;animation-delay:.30s"></div>
+    </div>
+    <div class="dv-label">Waste Volume Growth</div>
+    <div class="dv-val">+340%</div>
+    <div class="dv-sub">Projected increase 2020–2030</div>
+  </div>
+  <div class="dv-cell reveal" style="transition-delay:.08s">
+    <div class="dv-bars">
+      <div class="dv-bar hi" style="height:90%;animation-delay:.1s"></div>
+      <div class="dv-bar" style="height:36%;animation-delay:.14s"></div>
+      <div class="dv-bar" style="height:12%;animation-delay:.18s"></div>
+      <div class="dv-bar" style="height:6%;animation-delay:.22s"></div>
+      <div class="dv-bar" style="height:3%;animation-delay:.26s"></div>
+      <div class="dv-bar" style="height:2%;animation-delay:.30s"></div>
+    </div>
+    <div class="dv-label">Landfill vs Recycled</div>
+    <div class="dv-val">90:10</div>
+    <div class="dv-sub">Current disposal ratio globally</div>
+  </div>
+  <div class="dv-cell reveal" style="transition-delay:.14s">
+    <div class="dv-bars">
+      <div class="dv-bar" style="height:25%;animation-delay:.1s"></div>
+      <div class="dv-bar" style="height:44%;animation-delay:.14s"></div>
+      <div class="dv-bar hi" style="height:80%;animation-delay:.18s"></div>
+      <div class="dv-bar" style="height:60%;animation-delay:.22s"></div>
+      <div class="dv-bar" style="height:70%;animation-delay:.26s"></div>
+      <div class="dv-bar" style="height:95%;animation-delay:.30s"></div>
+    </div>
+    <div class="dv-label">Material Recovery</div>
+    <div class="dv-val">95%</div>
+    <div class="dv-sub">Possible with proper recycling tech</div>
+  </div>
+  <div class="dv-cell reveal" style="transition-delay:.20s">
+    <div class="dv-bars">
+      <div class="dv-bar" style="height:12%;animation-delay:.1s"></div>
+      <div class="dv-bar" style="height:18%;animation-delay:.14s"></div>
+      <div class="dv-bar" style="height:28%;animation-delay:.18s"></div>
+      <div class="dv-bar" style="height:45%;animation-delay:.22s"></div>
+      <div class="dv-bar hi" style="height:70%;animation-delay:.26s"></div>
+      <div class="dv-bar" style="height:55%;animation-delay:.30s"></div>
+    </div>
+    <div class="dv-label">US Facilities</div>
+    <div class="dv-val">&lt;12</div>
+    <div class="dv-sub">Dedicated recycling sites nationwide</div>
+  </div>
+</div>
+
+<!-- ═══════════ SOLUTIONS ═══════════ -->
+<section id="solutions" class="section">
+  <div class="section-inner">
+    <div class="sol-intro">
+      <div class="reveal-l">
+        <div class="eyebrow-label">Solutions</div>
+        <h2 class="section-h2" style="margin-bottom:0">Fixing the<br><span style="color:var(--green)">Future</span></h2>
+      </div>
+      <p class="sol-intro-text reveal-r">The crisis isn't inevitable. Emerging recycling technology, smarter legislation, and better panel design could change the trajectory entirely — but the industry and governments must act before the wave peaks.</p>
+    </div>
+    <div class="sol-list">
+      <div class="sol-item reveal"><div class="sol-idx">01</div><div class="sol-body"><h3>Advanced Recycling Technology</h3><p>New chemical and mechanical processes can recover up to 95% of panel materials — including high-value silicon and silver — making recycling economically viable. Companies like ROSI Solar are already proving the model at scale.</p></div><div class="sol-arrow">↗</div></div>
+      <div class="sol-item reveal"><div class="sol-idx">02</div><div class="sol-body"><h3>Extended Producer Responsibility (EPR)</h3><p>Legislation requiring manufacturers to fund and manage end-of-life recycling shifts the burden where it belongs. The EU's WEEE directive already mandates this for solar panels. The U.S. has no equivalent federal policy.</p></div><div class="sol-arrow">↗</div></div>
+      <div class="sol-item reveal"><div class="sol-idx">03</div><div class="sol-body"><h3>Design for Disassembly</h3><p>Next-gen panels can be engineered from the start to come apart easily at end-of-life — replacing permanent adhesives with removable materials, choosing components for material recovery rather than just performance.</p></div><div class="sol-arrow">↗</div></div>
+      <div class="sol-item reveal"><div class="sol-idx">04</div><div class="sol-body"><h3>Refurbishment &amp; Secondary Markets</h3><p>Panels that still generate power at reduced capacity can be resold into developing markets or repurposed for off-grid applications — extending useful life by a decade before recycling is ever required.</p></div><div class="sol-arrow">↗</div></div>
+      <div class="sol-item reveal"><div class="sol-idx">05</div><div class="sol-body"><h3>Dedicated Recycling Infrastructure</h3><p>Governments and manufacturers must co-invest in purpose-built regional facilities. The coming wave will require capacity that doesn't yet exist — and it must be built before the crisis becomes irreversible.</p></div><div class="sol-arrow">↗</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ INTERVIEW ═══════════ -->
+<section id="interview" class="section">
+  <div class="section-inner">
+    <div class="eyebrow-label reveal">Expert Interview</div>
+    <h2 class="section-h2 reveal">What the <span style="color:var(--amber)">Expert Said</span></h2>
+    <div class="interview-wrap">
+      <div class="int-left reveal-l">
+        <div class="int-eyebrow">Interview Insight</div>
+        <blockquote class="int-quote">"The recycling process for solar panels is really lacking in America, especially considering these panels typically only last about 30 years."</blockquote>
+        <div class="int-attr">Will Grieder · Solar Industry Professional</div>
+      </div>
+      <div class="int-right reveal-r">
+        <div class="int-right-top">
+          <h3>Key Takeaways</h3>
+          <p>We spoke with Will Grieder, a solar industry professional with firsthand experience in the field. He confirmed that his company has no recycling or upcycling program for end-of-life panels — a reality that reflects the broader industry.</p>
+          <p>Like most local solar companies, his employer relies entirely on third-party services like SOLARCYCLE and The Solar Recycling Company for any panel disposal needs — and even those options remain limited in scale.</p>
+        </div>
+        <div class="int-points">
+          <div class="int-point"><div class="int-ico">✦</div>No in-house recycling — Will's company has no buyback or upcycling program, relying entirely on third-party services to handle old panels</div>
+          <div class="int-point"><div class="int-ico">✦</div>Infrastructure gap is real — even with services like SOLARCYCLE available, the overall capacity to handle the coming wave of panel waste is severely lacking across the country</div>
+          <div class="int-point"><div class="int-ico">✦</div>Industry accountability needed — Will believes a major increase in recycling operations is necessary to responsibly manage the materials we've already extracted from the earth</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SOURCES ═══════════ -->
+<section id="sources" class="section">
+  <div class="section-inner">
+    <div class="sources-intro reveal">
+      <div>
+        <div class="eyebrow-label">Academic Sources</div>
+        <h2 class="section-h2" style="margin-bottom:0">Sources &amp; <span style="color:var(--amber)">References</span></h2>
+      </div>
+      <p class="sources-note">All sources cited below in APA format. Add your 8+ academic sources — peer-reviewed journals, government reports, interviews, and primary research.</p>
+    </div>
+    <div class="sources-grid">
+      <div class="src-item reveal"><div class="src-num">1</div><div class="src-text">CDP. (2026). Burlington: 100% renewable electricity city. <span class="src-journal">CDP. https://www.cdp.net/en/insights/burlington-100-renewable-electricity-city</span></div></div>
+      <div class="src-item reveal" style="transition-delay:.06s"><div class="src-num">2</div><div class="src-text">U.S. Environmental Protection Agency. (2025, August 13). End-of-life solar panels: Regulations and management. <span class="src-journal">EPA. https://www.epa.gov/hw/end-life-solar-panels-regulations-and-management</span></div></div>
+      <div class="src-item reveal" style="transition-delay:.1s"><div class="src-num">3</div><div class="src-text">Enphase. (2025). Understanding solar panel recycling and why it matters. <span class="src-journal">Enphase. https://enphase.com/blog/homeowners/understanding-solar-panel-recycling</span></div></div>
+      <div class="src-item reveal" style="transition-delay:.14s"><div class="src-num">4</div><div class="src-text">Moseman, A., &amp; Tao, M. (2024, August 20). Can solar panels be recycled? <span class="src-journal">MIT Climate Portal. https://climate.mit.edu/ask-mit/can-solar-panels-be-recycled</span></div></div>
+      <div class="src-item reveal" style="transition-delay:.18s"><div class="src-num">5</div><div class="src-text">Peplow, M. (2022). Solar panels face recycling challenge. <span class="src-journal">Chemical &amp; Engineering News. https://cen.acs.org/environment/recycling/Solar-panels-face-recycling-challenge-photovoltaic-waste/100/i18</span></div></div>
+      <div class="src-item reveal" style="transition-delay:.22s"><div class="src-num">6</div><div class="src-text">The Solar Panel Recycling Company. (2026). Solar panel recycling breakthrough: Extracting 98% of critical materials. <span class="src-journal">https://solarrecycling.com/solar-panel-recycling-breakthrough-extracting-critical-materials/</span></div></div>
+      <div class="src-item reveal" style="transition-delay:.26s"><div class="src-num">7</div><div class="src-text">U.S. Environmental Protection Agency. (2025, November 6). Solar panel recycling. <span class="src-journal">EPA. https://www.epa.gov/hw/solar-panel-recycling</span></div></div>
+      <div class="src-item reveal" style="transition-delay:.30s"><div class="src-num">8</div><div class="src-text">Weilbaker, S. (2022). For Burlington, Vermont, going 100% renewable was just the start. <span class="src-journal">Next City. https://nextcity.org/urbanist-news/for-burlington-vermont-going-100-renewable-energy-was-just-the-start</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ TEAM ═══════════ -->
+<section class="section">
+  <div class="section-inner">
+    <div class="eyebrow-label reveal">The Team</div>
+    <h2 class="section-h2 reveal">Our <span style="color:var(--amber)">Group</span></h2>
+    <div class="team-grid">
+      <div class="team-card reveal"><div class="team-avatar">J</div><div class="team-name">Jonah</div><div class="team-role">Research &amp; Writing</div><p class="team-bio">Jonah handled all the research behind the podcast, digging into the data, sourcing the academic literature, and writing the scripts and talking points that drove each episode.</p></div>
+      <div class="team-card reveal" style="transition-delay:.08s"><div class="team-avatar">J</div><div class="team-name">Joseph</div><div class="team-role">Audio &amp; Video</div><p class="team-bio">Joseph was in charge of everything you hear — recording, mixing, and mastering the audio to make sure the final product sounded clean and professional.</p></div>
+      <div class="team-card reveal" style="transition-delay:.14s"><div class="team-avatar">G</div><div class="team-name">Griffin</div><div class="team-role">Interview &amp; Editing</div><p class="team-bio">Griffin led every episode as the voice of SolarCycle, conducting all on-air interviews, guiding the narrative, and keeping the conversation sharp and engaging from start to finish.</p></div>
+      <div class="team-card reveal" style="transition-delay:.20s"><div class="team-avatar">D</div><div class="team-name">Derek</div><div class="team-role">Web Design</div><p class="team-bio">Derek kept the whole project moving, coordinating between the team, managing deadlines, and making sure everything came together on time and on point. He also designed and coded the website you're looking at right now.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <a href="#" class="footer-logo">SOLARCYCLE</a>
+  <div class="footer-links">
+    <a href="#episode">Episode</a>
+    <a href="#problem">Problem</a>
+    <a href="#solutions">Solutions</a>
+    <a href="#sources">Sources</a>
+  </div>
+  <div class="footer-copy">© 2026 SolarCycle · Environmental Journalism</div>
+</footer>
+
+<script>
+/* ── NAV ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('stuck', window.scrollY > 40));
+
+/* ── REVEAL ── */
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('in'), i * 70);
+      revObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.07 });
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el => revObs.observe(el));
+
+/* ── COUNTERS ── */
+function runCounter(el) {
+  const target = +el.dataset.target;
+  let cur = 0;
+  const step = target / 72;
+  const tick = () => {
+    cur = Math.min(cur + step, target);
+    el.textContent = Math.floor(cur);
+    if (cur < target) requestAnimationFrame(tick);
+    else el.textContent = target;
+  };
+  tick();
+}
+const cntObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { runCounter(e.target); cntObs.unobserve(e.target); } });
+}, { threshold: 0.6 });
+document.querySelectorAll('.counter').forEach(el => cntObs.observe(el));
+
+/* ── PARALLAX ORBS (now in .orb-section, not hero) ── */
+document.addEventListener('mousemove', e => {
+  const orb  = document.getElementById('hero-orb');
+  const orb2 = document.getElementById('hero-orb2');
+  if (!orb || !orb2) return;
+  const x = (e.clientX - window.innerWidth  / 2) / 45;
+  const y = (e.clientY - window.innerHeight / 2) / 45;
+  orb.style.transform  = `translate(${x}px,${y}px)`;
+  orb2.style.transform = `translate(${-x*.5}px,${-y*.5}px)`;
+});
+
+/* ── VIDEO PLACEHOLDER ── */
+const vid = document.getElementById('main-vid');
+const ph  = document.getElementById('vid-ph');
+if (vid) {
+  vid.addEventListener('loadedmetadata', () => {
+    ph.classList.add('gone');
+    vid.style.display = 'block';
+  });
+}
+
+</script>
+
+</body>
+</html>
